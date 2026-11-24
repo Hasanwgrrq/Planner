@@ -1,11 +1,152 @@
-include ':app'
+// ============================================================================
+// ANDROID GRADLE SETTINGS CONFIGURATION (android/settings.gradle)
+// ============================================================================
+// This file executes during the Gradle Initialization Phase—before any build.gradle
+// files are evaluated. It defines:
+//   1. Plugin repositories & Flutter SDK Gradle plugin loading
+//   2. Central dependency repository rules across all subprojects
+//   3. Build cache & performance optimizations
+//   4. Project name & subproject module inclusions
+// ============================================================================
 
-def localPropertiesFile = new File(rootProject.projectDir, "local.properties")
-def properties = new Properties()
+pluginManagement {
+    // ------------------------------------------------------------------------
+    // 1. RESOLVE FLUTTER SDK PATH SAFELY
+    // ------------------------------------------------------------------------
+    def resolveFlutterSdkPath = {
+        def properties = new Properties()
+        def localPropertiesFile = new File(rootProject.projectDir, "local.properties")
 
-assert localPropertiesFile.exists()
-localPropertiesFile.withReader("UTF-8") { reader -> properties.load(reader) }
+        if (localPropertiesFile.exists()) {
+            localPropertiesFile.withReader("UTF-8") { reader ->
+                properties.load(reader)
+            }
+        }
 
-def flutterSdkPath = properties.getProperty("flutter.sdk")
-assert flutterSdkPath != null, "flutter.sdk not set in local.properties"
-apply from: "$flutterSdkPath/packages/flutter_tools/gradle/app_plugin_loader.gradle"
+        // Priority 1: Check local.properties (standard local development)
+        def flutterSdkPath = properties.getProperty("flutter.sdk")
+
+        // Priority 2: Fallback to FLUTTER_ROOT environment variable (useful for CI/CD)
+        if (flutterSdkPath == null || flutterSdkPath.trim().isEmpty()) {
+            flutterSdkPath = System.getenv("FLUTTER_ROOT")
+        }
+
+        assert flutterSdkPath != null && !flutterSdkPath.trim().isEmpty(),
+            """
+            ===================================================================
+            ERROR: Flutter SDK path not found!
+            Please set 'flutter.sdk=/path/to/flutter' in:
+              ${localPropertiesFile.absolutePath}
+            Or define the FLUTTER_ROOT environment variable.
+            ===================================================================
+            """.stripIndent()
+
+        def sdkDir = new File(flutterSdkPath)
+        assert sdkDir.exists() && sdkDir.isDirectory(),
+            "ERROR: Configured Flutter SDK directory does not exist: ${flutterSdkPath}"
+
+        return flutterSdkPath
+    }
+
+    def flutterSdkPath = resolveFlutterSdkPath()
+
+    // ------------------------------------------------------------------------
+    // 2. INCLUDE FLUTTER GRADLE PLUGIN BUILD
+    // ------------------------------------------------------------------------
+    // Integrates Flutter's internal Gradle tools directly into the plugin lifecycle
+    includeBuild("$flutterSdkPath/packages/flutter_tools/gradle")
+
+    // ------------------------------------------------------------------------
+    // 3. PLUGIN REPOSITORIES (Where Gradle fetches build plugins)
+    // ------------------------------------------------------------------------
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. CENTRALIZED PLUGIN VERSION MANAGEMENT
+    // ------------------------------------------------------------------------
+    // Declare plugin versions here so subprojects can apply them cleanly without
+    // repeating version numbers across multiple build.gradle files.
+    plugins {
+        id "dev.flutter.flutter-plugin-loader" version "1.0.0"
+        id "com.android.application" version "8.7.3" apply false
+        id "com.android.library" version "8.7.3" apply false
+        id "org.jetbrains.kotlin.android" version "2.1.0" apply false
+        id "com.google.gms.google-services" version "4.4.2" apply false
+        id "com.google.firebase.crashlytics" version "3.0.2" apply false
+    }
+}
+
+// ============================================================================
+// 5. APPLY FLUTTER PLUGIN LOADER
+// ============================================================================
+plugins {
+    id "dev.flutter.flutter-plugin-loader"
+}
+
+// ============================================================================
+// 6. CENTRALIZED DEPENDENCY RESOLUTION MANAGEMENT
+// ============================================================================
+// Enforces consistent Maven repositories across the main ':app' module and all
+// third-party Flutter plugins (maps, Firebase, camera, etc.).
+dependencyResolutionManagement {
+    // Prefer settings repositories while still allowing legacy Flutter plugins
+    // to declare custom repositories if strictly required.
+    repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)
+
+    repositories {
+        google()
+        mavenCentral()
+
+        // Flutter Engine & Embedding Artifacts
+        maven {
+            url "https://googleapis.com"
+        }
+
+        // JitPack (Required by several community Android/Flutter libraries)
+        maven {
+            url "https://jitpack.io"
+        }
+    }
+}
+
+// ============================================================================
+// 7. LOCAL BUILD CACHE CONFIGURATION
+// ============================================================================
+// Speeds up incremental builds by caching task outputs locally on disk.
+buildCache {
+    local {
+        enabled = true
+        directory = new File(rootDir, ".gradle/build-cache")
+        removeUnusedEntriesAfterDays = 14
+    }
+}
+
+// ============================================================================
+// 8. ROOT PROJECT & SUBMODULE DEFINITIONS
+// ============================================================================
+rootProject.name = "swift_rider_android"
+
+// Core Android application module
+include ":app"
+
+// Optional: Example of including local native Android feature/library modules
+// include ":core_networking"
+// project(":core_networking").projectDir = new File(rootDir, "modules/core_networking")
+
+// ============================================================================
+// 9. INITIALIZATION DIAGNOSTICS (OPTIONAL DEBUG LOGGING)
+// ============================================================================
+gradle.settingsEvaluated { settings ->
+    logger.info("Configured Gradle settings for root project: ${settings.rootProject.name}")
+    logger.info("Included subprojects: ${settings.rootProject.children.collect { it.path }}")
+}
