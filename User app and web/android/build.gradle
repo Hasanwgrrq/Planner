@@ -1,74 +1,65 @@
+/**
+ * ============================================================================
+ * ROOT ANDROID PROJECT BUILD CONFIGURATION (eFood Flutter Application)
+ * ============================================================================
+ * Defines global buildscript dependencies, artifact repositories, compiler
+ * arguments, and unified build directory orchestration across all subprojects.
+ */
+
 buildscript {
-    ext.kotlin_version = '1.9.0'
+    ext {
+        // Core Kotlin & Android Gradle Plugin (AGP) Toolchain Versions
+        kotlin_version = '1.9.0'
+        agp_version = '7.2.1'
+        google_services_version = '4.3.5'
+    }
+
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:7.2.1'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.3.5'
+        classpath "com.android.tools.build:gradle:${agp_version}"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:${kotlin_version}"
+        classpath "com.google.gms:google-services:${google_services_version}"
     }
 }
 
 allprojects {
     repositories {
         google()
-        jcenter()
+        mavenCentral()
     }
 
-    tasks.withType(JavaCompile) {
+    // Configure global Java compiler flags across all modules and plugins
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
         options.compilerArgs << '-Xlint:-options'
+        options.compilerArgs << '-Xlint:deprecation'
     }
 }
 
+// ============================================================================
+// UNIFIED BUILD OUTPUT DIRECTORY ORCHESTRATION
+// ============================================================================
+// Redirects Android build artifacts to the root Flutter `/build` directory
+// so `flutter clean` and `flutter build` manage outputs consistently.
 rootProject.buildDir = '../build'
+
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+
 subprojects {
     project.evaluationDependsOn(':app')
 }
 
-tasks.register("clean", Delete) {
+// ============================================================================
+// CUSTOM GRADLE LIFECYCLE TASKS
+// ============================================================================
+tasks.register('clean', Delete) {
+    description = 'Deletes the unified root build directory and all subproject artifacts.'
+    group = 'build'
     delete rootProject.buildDir
-
-    buildscript {
-    ext.kotlin_version = '1.9.0'
-    repositories {
-        google()
-        jcenter()
-    }
-
-    dependencies {
-        classpath 'com.android.tools.build:gradle:7.2.1'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.google.gms:google-services:4.3.5'
-    }
-}
-
-allprojects {
-    repositories {
-        google()
-        jcenter()
-    }
-
-    tasks.withType(JavaCompile) {
-        options.compilerArgs << '-Xlint:-options'
-    }
-}
-
-rootProject.buildDir = '../build'
-subprojects {
-    project.buildDir = "${rootProject.buildDir}/${project.name}"
-}
-subprojects {
-    project.evaluationDependsOn(':app')
-}
-
-tasks.register("clean", Delete) {
-    delete rootProject.buildDir
-}
-
 }
