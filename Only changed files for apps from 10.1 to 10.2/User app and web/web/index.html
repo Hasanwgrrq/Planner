@@ -1,200 +1,239 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
+  <!-- =========================================================================
+       1. DOCUMENT METADATA & CHARACTER ENCODING
+       ========================================================================= -->
   <meta charset="UTF-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=Edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  
-  <title>eFood | Premium Food Ordering & Delivery</title>
-  <meta name="description" content="A comprehensive, enterprise-grade web application for seamless food ordering and rapid delivery.">
-  
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
   <base href="/">
 
-  <!-- Security & Authentication Integrations -->
+  <!-- =========================================================================
+       2. PRIMARY SEO & OPEN GRAPH / SOCIAL DISCOVERY METADATA
+       ========================================================================= -->
+  <title>eFood | Enterprise Food Ordering &amp; Rapid Delivery Platform</title>
+  <meta name="description" content="eFood is a comprehensive, enterprise-grade web application engineered for seamless restaurant discovery, real-time order tracking, and rapid last-mile food delivery.">
+  <meta name="keywords" content="eFood, online food ordering, rapid food delivery, restaurant marketplace, takeout, enterprise delivery platform">
+  <meta name="author" content="eFood Technologies">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+  <meta name="theme-color" content="#FF5722" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="eFood">
+  <meta property="og:title" content="eFood | Enterprise Food Ordering &amp; Rapid Delivery Platform">
+  <meta property="og:description" content="Order fresh meals from top-rated restaurants with real-time delivery tracking and seamless checkout.">
+  <meta property="og:image" content="assets/logo.png">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="eFood | Enterprise Food Ordering &amp; Rapid Delivery">
+  <meta name="twitter:description" content="Seamless restaurant discovery, instant checkout, and live delivery tracking.">
+  <meta name="twitter:image" content="assets/logo.png">
+
+  <!-- =========================================================================
+       3. SECURITY, AUTHENTICATION & ANTI-ABUSE CONFIGURATIONS
+       ========================================================================= -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="google-signin-client_id" content="YOUR_GOOGLE_SIGN_IN_CLIENT_KEY">
-  <style>.grecaptcha-badge { visibility: hidden !important; }</style>
-
-  <!-- iOS PWA Capabilities & Mobile Optimizations -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="eFood">
-  
-  <!-- Branding Assets & Preloading Performance Layouts -->
-  <link rel="apple-touch-icon" href="favicon.png">
-  <link rel="shortcut icon" type="image/png" href="favicon.png">
-  <link rel="manifest" href="manifest.json">
-  
-  <!-- Critical Resource Hinting -->
-  <link rel="preload" href="assets/logo.png" as="image">
-  <link rel="preload" href="assets/header_icon_1.png" as="image">
-  <link rel="preload" href="assets/header_icon_2.png" as="image">
-  
-  <!-- Application Stylesheets -->
-  <link rel="stylesheet" type="text/css" href="style.css">
-
   <style>
-    /* Critical Preloader Performance Layout Styles */
-    .preloader {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background-color: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 99999;
-      transition: opacity 0.4s ease-out, visibility 0.4s;
-    }
-    .preloader.fade-out {
-      opacity: 0;
-      visibility: hidden;
-    }
-    .animation-image {
-      display: none;
-    }
-    .animation-image:first-child {
-      display: block;
-    }
-    /* Theme State Initialization Management */
-    body.theme-dark {
-      background-color: #121212;
-      color: #ffffff;
-    }
-    body.theme-light {
-      background-color: #ffffff;
-      color: #333333;
+    /* Suppress default floating reCAPTCHA badge when custom attribution is rendered in-app */
+    .grecaptcha-badge {
+      visibility: hidden !important;
+      pointer-events: none !important;
     }
   </style>
 
-  <!-- Firebase JavaScript Core & Analytics SDKs -->
+  <!-- =========================================================================
+       4. PROGRESSIVE WEB APP (PWA) & MOBILE OS CAPABILITIES
+       ========================================================================= -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="eFood">
+  <meta name="application-name" content="eFood">
+  <meta name="format-detection" content="telephone=no">
+
+  <!-- Brand Favicons & Web App Manifest -->
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+  <link rel="shortcut icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <!-- =========================================================================
+       5. NETWORK HINTS & CRITICAL ASSET PRELOADING
+       ========================================================================= -->
+  <link rel="dns-prefetch" href="//www.gstatic.com">
+  <link rel="dns-prefetch" href="//maps.googleapis.com">
+  <link rel="dns-prefetch" href="//firebaseinstallations.googleapis.com">
+  <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://maps.googleapis.com" crossorigin>
+
+  <!-- Above-the-Fold Critical Image Preloads -->
+  <link rel="preload" href="assets/logo.png" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/loader_image_1.png" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/header_icon_1.png" as="image">
+  <link rel="preload" href="assets/header_icon_2.png" as="image">
+
+  <!-- External Application Stylesheet -->
+  <link rel="stylesheet" type="text/css" href="style.css">
+
+  <!-- =========================================================================
+       6. CRITICAL ABOVE-THE-FOLD INLINE CSS (PRELOADER & THEME TOKENS)
+       ========================================================================= -->
+  <style>
+    :root {
+      --efood-bg-light: #ffffff;
+      --efood-text-light: #333333;
+      --efood-bg-dark: #121212;
+      --efood-text-dark: #f5f5f5;
+      --efood-accent: #ff5722;
+      --efood-transition-speed: 0.4s;
+    }
+
+    /* Theme State Initialization */
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    body.theme-light {
+      background-color: var(--efood-bg-light);
+      color: var(--efood-text-light);
+    }
+
+    body.theme-dark {
+      background-color: var(--efood-bg-dark);
+      color: var(--efood-text-dark);
+    }
+
+    /* Fullscreen Preloader Overlay */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: var(--efood-bg-light);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      transition: opacity var(--efood-transition-speed) ease-out, visibility var(--efood-transition-speed) ease-out;
+    }
+
+    body.theme-dark .preloader {
+      background-color: var(--efood-bg-dark);
+    }
+
+    .preloader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .preloader-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .animation-image {
+      display: none;
+      object-fit: contain;
+    }
+
+    .animation-image:first-child {
+      display: block;
+    }
+
+    .preloader-status-text {
+      font-size: 0.875rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      opacity: 0.75;
+    }
+
+    /* Screen-Reader Only Utility */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* No-JavaScript Fallback Banner */
+    .noscript-warning {
+      position: fixed;
+      inset: 0;
+      z-index: 100000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background-color: #ffffff;
+      color: #1a1a1a;
+      text-align: center;
+    }
+  </style>
+
+  <!-- =========================================================================
+       7. THIRD-PARTY CLOUD & GEOLOCATION SDKS
+       ========================================================================= -->
+  <!-- Firebase Compat Core, App & Analytics SDKs (Replace placeholder versions/paths with active production URLs) -->
   <script defer src="https://gstatic.com"></script>
   <script defer src="https://gstatic.com"></script>
 
-  <!-- Google Maps Platform Integration API -->
+  <!-- Google Maps JavaScript Platform API (Append your valid API key & callback parameter) -->
   <script async defer src="https://googleapis.com"></script>
 </head>
-<body>
 
-  <!-- Enterprise Application Theme Orchestrator -->
+<body class="theme-light">
+  <!-- =========================================================================
+       8. SYNCHRONOUS THEME BOOTSTRAPPER (PREVENTS FLASH OF UNSTYLED THEME)
+       ========================================================================= -->
   <script>
-    (function () {
+    (function bootstrapApplicationTheme() {
       try {
-        if (typeof Storage !== "undefined") {
-          var savedTheme = localStorage.getItem("flutter.theme");
-          if (savedTheme === "true") {
+        if (typeof window !== "undefined" && typeof window.localStorage !== "undefined") {
+          var persistedDarkTheme = window.localStorage.getItem("flutter.theme");
+          if (persistedDarkTheme === "true") {
+            document.body.classList.remove("theme-light");
             document.body.classList.add("theme-dark");
-          } else {
-            document.body.classList.add("theme-light");
           }
         }
-      } catch (e) {
-        console.warn("Theme initialisation runtime context unavailable:", e);
+      } catch (storageError) {
+        console.warn("[eFood Boot] LocalStorage access restricted; defaulting to light theme.", storageError);
       }
     })();
   </script>
 
-  <!-- Optimized Main Application Loading Ecosystem -->
-  <div id="app-preloader" class="preloader" aria-hidden="true">
+  <!-- =========================================================================
+       9. ACCESSIBILITY & NO-JAVASCRIPT FALLBACK GUARD
+       ========================================================================= -->
+  <noscript>
+    <div class="noscript-warning" role="alert">
+      <div>
+        <h1>JavaScript Required</h1>
+        <p>eFood requires JavaScript to load interactive menus, live order tracking, and checkout services. Please enable JavaScript in your browser settings and reload the page.</p>
+      </div>
+    </div>
+  </noscript>
+
+  <!-- =========================================================================
+       10. APPLICATION SPLASH & MULTI-FRAME PRELOADER ECOSYSTEM
+       ========================================================================= -->
+  <div id="app-preloader" class="preloader" role="status" aria-live="polite" aria-label="Loading eFood Application">
     <div class="preloader-container">
-      <div id="animation-container">
-        <img width="80" height="80" src="assets/loader_image_1.png" class="animation-image" alt="Loading asset step 1">
-        <img width="80" height="80" src="assets/loader_image_2.png" class="animation-image" alt="Loading asset step 2">
-        <img width="80" height="80" src="assets/loader_image_3.png" class="animation-image" alt="Loading asset step 3">
-        <img width="80" height="80" src="assets/loader_image_4.png" class="animation-image" alt="Loading asset step 4">
-        <img width="80" height="80" src="assets/loader_image_5.png" class="animation-image" alt="Loading asset step 5">
-      </div>
-      <div class="loader" role="progressbar" aria-busy="true"></div>
-    </div>
-  </div>
-
-  <!-- Global Navigational Header Layout Structure -->
-  <header class="header">
-    <div class="header-top-line"></div>
-    <div class="header-container d-flex align-items-center justify-content-between">
-      <div class="header-start d-flex gap-5 align-items-center">
-        <img class="logo" src="assets/logo.png" width="120" height="40" loading="eager" alt="eFood Enterprise Platform Logo">
-        <div class="placeholder placeholder-wide"></div>
-        <nav class="d-flex align-items-center gap-4" aria-label="Primary Platform Navigation">
-          <div class="placeholder"></div>
-          <div class="placeholder"></div>
-          <div class="placeholder"></div>
-          <div class="placeholder"></div>
-        </nav>
-      </div>
-      <div class="header-end d-flex align-items-center gap-5">
-        <div class="placeholder"></div>
-        <div class="d-flex align-items-center gap-4">
-          <div class="placeholder"></div>
-          <img src="assets/header_icon_1.png" width="16" height="16" class="header-icon" loading="eager" alt="Navigation Notification Utility">
-          <img src="assets/header_icon_2.png" width="16" height="16" class="header-icon" loading="eager" alt="Navigation User Profile Utility">
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Core Client Infrastructure & Script Automation Engine -->
-  <script>
-    window.onMapsLibraryLoaded = function() {
-      console.log("Google Maps Engine context instantiated successfully.");
-    };
-
-    document.addEventListener("DOMContentLoaded", function () {
-      // Setup Frame Animation Sequences for Active Preloader
-      var preloaderImages = document.querySelectorAll(".animation-image");
-      var currentFrameIndex = 0;
-      var fallbackFrameInterval = null;
-
-      if (preloaderImages.length > 0) {
-        fallbackFrameInterval = setInterval(function cycleImages() {
-          preloaderImages[currentFrameIndex].style.display = "none";
-          currentFrameIndex = (currentFrameIndex + 1) % preloaderImages.length;
-          preloaderImages[currentFrameIndex].style.display = "block";
-        }, 250);
-      }
-
-      // Initialize Firebase via Client Configuration Schema securely
-      function initializeCloudServices() {
-        if (typeof firebase !== 'undefined') {
-          var firebaseConfig = {
-            apiKey: "AIzaSyAMLk1-dj8g0qCqU3DkxLKHbrT0VhK5EeQ",
-            authDomain: "e-food-9e6e3.firebaseapp.com",
-            projectId: "e-food-9e6e3",
-            storageBucket: "e-food-9e6e3.appspot.com",
-            messagingSenderId: "410522356318",
-            appId: "1:410522356318:web:1f962a90aabeb82a3dc2cf",
-            measurementId: "G-X1LHXV0DK1"
-          };
-          
-          firebase.initializeApp(firebaseConfig);
-          if ("measurementId" in firebaseConfig) {
-            firebase.analytics();
-          }
-          console.log("Firebase Platform Gateway initialised successfully.");
-        } else {
-          // Retry logic if scripts load slowly over high-latency links
-          setTimeout(initializeCloudServices, 100);
-        }
-      }
-
-      initializeCloudServices();
-
-      // Monitor main core application bundle lifecycle to dismiss loader cleanly
-      window.addEventListener('load', function() {
-        var preloaderElement = document.getElementById("app-preloader");
-        if (preloaderElement) {
-          preloaderElement.classList.add("fade-out");
-          setTimeout(function() {
-            preloaderElement.remove();
-            if (fallbackFrameInterval) clearInterval(fallbackFrameInterval);
-          }, 400);
-        }
-      });
-    });
-  </script>
-
-  <!-- Primary Built Compiled Flutter Web Module Injection Entry -->
-  <script src="main.dart.js?version=10.2" defer type="application/javascript"></script>
-</body>
-</html>
